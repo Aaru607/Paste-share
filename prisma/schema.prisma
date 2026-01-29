@@ -1,0 +1,38 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url=env("DATABASE_URL")
+}
+
+model Paste {
+  id              String    @id @default(cuid())
+  content         String    @db.Text
+  language        String    @default("plaintext")
+  expiresAt       DateTime?
+  maxViews        Int?
+  currentViews    Int       @default(0)
+  createdAt       DateTime  @default(now())
+  isExpired       Boolean   @default(false)
+
+  @@index([id])
+  @@index([createdAt])
+  userId       String?              // Stores the User ID (Optional)
+  user         User?     @relation(fields: [userId], references: [id]) // Links to User table
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  createdAt DateTime @default(now())
+
+  @@index([email])
+  pastes    Paste[]   // The reverse link (A user has many pastes)
+}
